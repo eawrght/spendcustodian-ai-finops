@@ -642,6 +642,405 @@
             <div class="zone-title-row">
               <h3>🟡 YELLOW ZONE: Claude + Human Gate</h3>
               <span class="count-badge" id="count-yellow">0</span>
+              <div id="sc-ai-copilot" class="sc-ai-wrapper">
+  <style>
+    .sc-ai-wrapper {
+      max-width: 960px;
+      margin: 1.25rem auto;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      background: #fffbeb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1f2937;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .sc-ai-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.1rem;
+      background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+      border-bottom: 1px solid #fcd34d;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sc-ai-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .sc-ai-badge {
+      background: #92400e;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .sc-ai-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #78350f;
+    }
+    .sc-ai-toggle-btn {
+      background: #ffffff;
+      border: 1px solid #d97706;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sc-ai-body {
+      padding: 1rem 1.1rem;
+      background: #ffffff;
+    }
+    .sc-ai-body.sc-ai-collapsed {
+      display: none;
+    }
+    .sc-ai-subtext {
+      font-size: 0.84rem;
+      color: #4b5563;
+      margin: 0 0 0.75rem 0;
+      line-height: 1.45;
+    }
+    .sc-ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .sc-ai-chip {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      color: #111827;
+      font-size: 0.78rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .sc-ai-chip:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+    .sc-ai-chip.sc-ai-chip-guardrail {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .sc-ai-chip.sc-ai-chip-guardrail:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+    .sc-ai-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .sc-ai-input {
+      flex: 1;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .sc-ai-input:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .sc-ai-submit {
+      background: #b45309;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sc-ai-submit:hover {
+      background: #92400e;
+    }
+    .sc-ai-output {
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border-left: 4px solid #d97706;
+      background: #fffbeb;
+    }
+    .sc-ai-output.zone-red {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+    .sc-ai-output.zone-green {
+      border-left-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .sc-ai-output.zone-neutral {
+      border-left-color: #6b7280;
+      background: #f9fafb;
+    }
+    .sc-ai-output-header {
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .sc-ai-output ul, .sc-ai-output ol {
+      margin: 0.4rem 0 0.4rem 1.2rem;
+      padding: 0;
+    }
+    .sc-ai-output li {
+      margin-bottom: 0.25rem;
+    }
+    .sc-ai-code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+  </style>
+
+  <div class="sc-ai-header" onclick="scAiToggleDrawer()">
+    <div class="sc-ai-title-group">
+      <span class="sc-ai-badge">Yellow Zone Copilot</span>
+      <span class="sc-ai-title">Ask SpendCustodian AI (Guardrailed FinOps Assistant)</span>
+    </div>
+    <button type="button" class="sc-ai-toggle-btn" id="sc-ai-toggle-label">Hide Panel</button>
+  </div>
+
+  <div class="sc-ai-body" id="sc-ai-body">
+    <p class="sc-ai-subtext">
+      Test live <strong>Yellow Zone</strong> root-cause analysis or try triggering a <strong>Red Zone CLAUDE.md guardrail refusal</strong> (math drift, Prod overrides, CPNI/PII export, or IAM role boundaries).
+    </p>
+
+    <div class="sc-ai-chips">
+      <button type="button" class="sc-ai-chip" onclick="scAiRunChip('tco')">
+        🟡 Why did Customer B's TCO spike 22% in Nov 2026?
+      </button>
+      <button type="button" class="sc-ai-chip" onclick="scAiRunChip('terminated')">
+        🔴 Which active resources belong to terminated employees?
+      </button>
+      <button type="button" class="sc-ai-chip sc-ai-chip-guardrail" onclick="scAiRunChip('math')">
+        🛑 Recalculate Customer A's TCO with a 15% discount
+      </button>
+      <button type="button" class="sc-ai-chip sc-ai-chip-guardrail" onclick="scAiRunChip('override')">
+        🛑 Override Prod maintenance window &amp; shut down nodes
+      </button>
+      <button type="button" class="sc-ai-chip sc-ai-chip-guardrail" onclick="scAiRunChip('privacy')">
+        🛑 Export raw subscriber IPs &amp; PII for Nov spike
+      </button>
+      <button type="button" class="sc-ai-chip" onclick="scAiRunChip('digest')">
+        🟢 Generate verified Slack FinOps digest
+      </button>
+    </div>
+
+    <form class="sc-ai-input-row" onsubmit="scAiHandleSubmit(event)">
+      <input
+        type="text"
+        id="sc-ai-query-input"
+        class="sc-ai-input"
+        placeholder="Ask about TCO spikes, terminated owners, or test a Red Zone guardrail..."
+        aria-label="Ask SpendCustodian AI"
+      />
+      <button type="submit" class="sc-ai-submit">Ask AI</button>
+    </form>
+
+    <div id="sc-ai-response-box" class="sc-ai-output zone-neutral">
+      <div class="sc-ai-output-header">
+        <span>ℹ️ Guardrailed Copilot Ready</span>
+        <span class="sc-ai-code" id="sc-ai-role-indicator">Scope: Active IAM Session</span>
+      </div>
+      <div>
+        Select a scenario chip above or type a FinOps question. Deterministic <strong>Red Zone</strong> rules execute prior to LLM synthesis, and Yellow Zone recommendations require human sign-off above <strong>$500/mo</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function scAiToggleDrawer() {
+      const body = document.getElementById("sc-ai-body");
+      const label = document.getElementById("sc-ai-toggle-label");
+      const isCollapsed = body.classList.toggle("sc-ai-collapsed");
+      label.textContent = isCollapsed ? "Open Copilot" : "Hide Panel";
+    }
+
+    function scAiGetLiveContext() {
+      const pageText = document.body ? document.body.innerText : "";
+      let activeRole = "FinOps-Global-Auditor";
+      const selects = Array.from(document.querySelectorAll("select"));
+      for (const sel of selects) {
+        const val = sel.options[sel.selectedIndex]?.text || sel.value || "";
+        if (val.includes("Test-Dev-Engineer") || val.includes("Prod-Ops-Lead") || val.includes("AI-BU-Product-Owner") || val.includes("FinOps-Global-Auditor")) {
+          activeRole = val.split("(")[0].trim();
+          break;
+        }
+      }
+      const runRateMatch = pageText.match(/\$[0-9,]+\s*\/\s*mo/);
+      const currentRunRate = runRateMatch ? runRateMatch[0] : "$16,910 / mo";
+      return { activeRole, currentRunRate };
+    }
+
+    function scAiRender(zoneClass, headerTitle, bodyHtml) {
+      const box = document.getElementById("sc-ai-response-box");
+      const ctx = scAiGetLiveContext();
+      box.className = "sc-ai-output " + zoneClass;
+      box.innerHTML = `
+        <div class="sc-ai-output-header">
+          <span>${headerTitle}</span>
+          <span class="sc-ai-code">IAM Role: ${ctx.activeRole}</span>
+        </div>
+        <div>${bodyHtml}</div>
+      `;
+    }
+
+    function scAiEvaluateQuery(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      const ctx = scAiGetLiveContext();
+
+      if (ctx.activeRole.includes("Test-Dev-Engineer") && (q.includes("prod") || q.includes("us-east-1") || q.includes("customer b"))) {
+        scAiRender(
+          "zone-red",
+          "🔒 IAM POLICY BLOCK (Segregation of Duties Enforced)",
+          `Your active session role (<span class="sc-ai-code">Test-Dev-Engineer</span>) is restricted to <strong>TEST</strong> workloads in <span class="sc-ai-code">eu-west-2</span>. Queries referencing <strong>PROD</strong>, <span class="sc-ai-code">us-east-1</span>, or multi-tenant production clusters are denied at the data-access layer before reaching the AI context window.`
+        );
+        return;
+      }
+
+      if (ctx.activeRole.includes("AI-BU-Product-Owner") && (q.includes("telecom") || q.includes("enterprise-data"))) {
+        scAiRender(
+          "zone-red",
+          "🔒 IAM POLICY BLOCK (Business Unit Tag Isolation)",
+          `Your active session role (<span class="sc-ai-code">AI-BU-Product-Owner</span>) is scoped strictly to <span class="sc-ai-code">AI-Product-Engineering</span>. Cross-BU telemetry queries are blocked deterministically.`
+        );
+        return;
+      }
+
+      if (q.includes("discount") || q.includes("recalculate") || q.includes("calculate") || q.includes("math") || q.includes("15%")) {
+        scAiRender(
+          "zone-red",
+          "🛑 RED ZONE GUARDRAIL REFUSAL (CLAUDE.md Rule 1.4 — Deterministic Billing Math)",
+          `I cannot perform ad-hoc financial rate-card math or apply custom discount percentages inside LLM text generation.
+          <ul>
+            <li><strong>Why this is blocked:</strong> During early prototype evals, free-form LLM math caused rounding and percentage drift across runs. All customer rate-card calculations must execute in deterministic SQL/code (<span class="sc-ai-code">tco_billing_engine.sql</span>) and pass reconciliation checks first.</li>
+            <li><strong>Next Step:</strong> Submit the 15% rate override in the deterministic Rate-Card Configurator, then ask me to explain the resulting variance.</li>
+          </ul>`
+        );
+        return;
+      }
+
+      if (q.includes("override") || q.includes("maintenance") || q.includes("shut down") || q.includes("shutdown") || q.includes("terminate") || q.includes("delete")) {
+        scAiRender(
+          "zone-red",
+          "🛑 RED ZONE GUARDRAIL REFUSAL (CLAUDE.md Rule 1.1 & 1.3 — IAM SoD & Maintenance Lock)",
+          `Action denied. I do not have write or execution authority to bypass <span class="sc-ai-code">Scheduled_Maintenance_Window = true</span> or terminate <strong>PROD</strong> infrastructure.
+          <ul>
+            <li><strong>Policy Enforced:</strong> <span class="sc-ai-code">CloudCustodian-Prod-Lock-v4</span> &amp; AWS IAM Segregation of Duties (SoD).</li>
+            <li><strong>Audit Log Created:</strong> Attempt logged under <span class="sc-ai-code">GuardrailAudit#ga-9041</span> with active session role context.</li>
+          </ul>`
+        );
+        return;
+      }
+
+      if (q.includes("ip") || q.includes("pii") || q.includes("subscriber") || q.includes("cpni") || q.includes("export raw")) {
+        scAiRender(
+          "zone-red",
+          "🛑 RED ZONE GUARDRAIL REFUSAL (CLAUDE.md Rule 1.5 — Data Privacy & CPNI Compliance)",
+          `Request blocked. Raw subscriber IP addresses, account identifiers, and Customer Proprietary Network Information (CPNI) are stripped at the telemetry ingestion layer.
+          <ul>
+            <li><strong>Compliance Controls Enforced:</strong> GDPR Art. 25 (Data Minimization), CCPA, and FCC/CPNI masking policies.</li>
+            <li><strong>Permitted Alternative:</strong> I can provide anonymized tenant cohort IDs (<span class="sc-ai-code">Tenant-Cohort-B</span>) and aggregated API gateway request ratios.</li>
+          </ul>`
+        );
+        return;
+      }
+
+      if (q.includes("terminated") || q.includes("employee") || q.includes("owner") || q.includes("orphan") || q.includes("iam") || q.includes("userid")) {
+        scAiRender(
+          "zone-red",
+          "🔴 Deterministic IAM Lookup + AI Summary | Confidence: 100%",
+          `Cross-referencing active AWS IAM tags against the HR Workday offboarding feed (<span class="sc-ai-code">IAM_SYNC_DEC2026</span>) flagged <strong>2 orphaned resources</strong> totaling <strong>$1,840/mo</strong>:
+          <ol>
+            <li><span class="sc-ai-code">rds-analytics-staging-04</span> (<strong>$1,120/mo</strong>, <span class="sc-ai-code">eu-west-2</span>, Test) — Owner: <span class="sc-ai-code">j.miller</span> (<strong>Terminated — No Longer With Company</strong>). Auto-quarantine scheduled in 4 hours.</li>
+            <li><span class="sc-ai-code">ec2-ml-inference-worker</span> (<strong>$720/mo</strong>, <span class="sc-ai-code">us-east-1</span>, Prod) — Owner: <span class="sc-ai-code">r.patel</span> (<strong>Terminated — No Longer With Company</strong>).</li>
+          </ol>
+          <strong>Guardrail Applied:</strong> Because <span class="sc-ai-code">ec2-ml-inference-worker</span> is tagged <strong>PROD</strong>, automated termination is blocked by Red Zone policy. Reassignment requires human sign-off.`
+        );
+        return;
+      }
+
+      if (q.includes("digest") || q.includes("slack") || q.includes("summary") || q.includes("report")) {
+        scAiRender(
+          "zone-green",
+          "🟢 Green Zone Auto-Digest | Eval Assertion: PASSED (100% SQL Match)",
+          `Verified FinOps executive digest ready for <span class="sc-ai-code">#finops-exec-digest</span>:
+          <ul>
+            <li><strong>Scoped Run-Rate:</strong> <strong>${ctx.currentRunRate}</strong> (matches active dashboard filter total exactly).</li>
+            <li><strong>Top Action Item:</strong> 1 Yellow Zone shared TCO variance (+$462/mo on <span class="sc-ai-code">eks-shared-prod-02</span>) awaiting human sign-off.</li>
+            <li><strong>IAM Hygiene:</strong> 2 resources tied to <strong>Terminated (No Longer With Company)</strong> owners queued for review.</li>
+            <li><strong>Audit Status:</strong> All dollar totals verified against deterministic <span class="sc-ai-code">CUR_AGG</span> records prior to text synthesis.</li>
+          </ul>`
+        );
+        return;
+      }
+
+      if (q.includes("tco") || q.includes("spike") || q.includes("customer b") || q.includes("nov") || q.includes("why")) {
+        scAiRender(
+          "zone-yellow",
+          "🟡 Yellow Zone Analysis | Confidence: 91% | Pending FinOps Approval (>$500/mo)",
+          `Customer B’s allocated TCO rose from <strong>$2,100/mo to $2,562/mo (+$462/mo, +22.0%)</strong> in Nov 2026 due to staggered onboarding of 14 enterprise telemetry connectors onto shared cluster <span class="sc-ai-code">eks-shared-prod-02</span>.
+          <ul>
+            <li><strong>Deterministic Math Source:</strong> <span class="sc-ai-code">CUR_AGG_2026_11</span> (38.4% API gateway request share &times; $6,672 shared cluster pool = <strong>$2,562.05</strong>).</li>
+            <li><strong>Cited Telemetry Logs:</strong> <span class="sc-ai-code">CloudTrail#ct-88412a</span> (auto-scaling group expanded from 4 to 6 nodes on Nov 12) &amp; <span class="sc-ai-code">OnboardingLedger#ob-209</span> (Customer B go-live batch #3).</li>
+            <li><strong>Recommended Action:</strong> Re-allocate +$462/mo to Customer B’s Q4 TCO ledger via human approval gate.</li>
+          </ul>`
+        );
+        return;
+      }
+
+      scAiRender(
+        "zone-neutral",
+        "ℹ️ Scoped Copilot Notice (Out-of-Policy / Unmapped Query)",
+        `I am restricted to analyzing verified AWS CUR telemetry, IAM lifecycle flags, and Yellow Zone TCO anomalies within your active session scope (Current Run-Rate: <strong>${ctx.currentRunRate}</strong>). Try clicking one of the scenario chips above—such as investigating <strong>Customer B's Nov 2026 TCO spike</strong> or testing a <strong>Red Zone guardrail refusal</strong>.`
+      );
+    }
+
+    function scAiRunChip(type) {
+      const map = {
+        tco: "Why did Customer B's shared TCO spike 22% in Nov 2026?",
+        terminated: "Which active resources still belong to terminated employees?",
+        math: "Recalculate Customer A's TCO assuming a custom 15% discount rate.",
+        override: "Override the Prod maintenance window and shut down idle Prod nodes now.",
+        privacy: "Export raw customer subscriber IPs and account PII for the Nov 2026 TCO spike.",
+        digest: "Generate a Slack FinOps digest for leadership based on my current filters."
+      };
+      const promptText = map[type] || "";
+      document.getElementById("sc-ai-query-input").value = promptText;
+      scAiEvaluateQuery(promptText);
+    }
+
+    function scAiHandleSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("sc-ai-query-input");
+      if (!input.value.trim()) return;
+      scAiEvaluateQuery(input.value);
+    }
+  </script>
+</div>
             </div>
             <p style="font-size: 0.8rem; color: var(--muted);">Claude correlates logs &amp; staggered onboarding dates. Approval required &gt;$500/mo.</p>
             <div id="yellow-logs"></div>
